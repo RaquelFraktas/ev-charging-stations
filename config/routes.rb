@@ -3,6 +3,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     get "config", to: "config#show"
+    get "places", to: "places#index"
     resources :trips, only: %i[create show] do
       member do
         post :plan

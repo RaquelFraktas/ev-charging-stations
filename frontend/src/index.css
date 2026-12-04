@@ -177,6 +177,40 @@ fieldset {
   flex-wrap: wrap;
 }
 
+/* Place autocomplete */
+.place-input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.place-list {
+  position: absolute;
+  z-index: 1000; /* above the Leaflet map panes */
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.place-list li {
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.place-list li.active {
+  background: var(--neutral-bg);
+}
+
 .btn {
   font: inherit;
   border: 1px solid var(--border);

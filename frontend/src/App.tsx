@@ -4,6 +4,7 @@ import type { AppConfig, Mode, Plan, PlanSettings, Trip } from './types'
 import { StationCard } from './components/StationCard'
 import { RouteMap } from './components/RouteMap'
 import { AskBox } from './components/AskBox'
+import { PlaceInput } from './components/PlaceInput'
 
 const STORE_KEY = 'ev-trip-planner:v1'
 
@@ -178,7 +179,7 @@ function SetupForm({
 }) {
   const [mode, setMode] = useState<Mode>(trip?.mode ?? config.default_mode)
   const [origin, setOrigin] = useState<PlacePoint>({ label: 'New York, NY' })
-  const [destination, setDestination] = useState(trip?.destination_label ?? 'Orlando, FL')
+  const [destination, setDestination] = useState<PlacePoint>({ label: trip?.destination_label ?? 'Orlando, FL' })
   const [battery, setBattery] = useState(initial.battery_pct)
   const [locMsg, setLocMsg] = useState<string | null>(null)
 
@@ -198,14 +199,14 @@ function SetupForm({
       className="panel setup"
       onSubmit={(e) => {
         e.preventDefault()
-        onStart(mode, origin, { label: destination }, { ...initial, battery_pct: battery })
+        onStart(mode, origin, destination, { ...initial, battery_pct: battery })
       }}
     >
       <h2>Plan the drive</h2>
       <label>
         Start
         <div className="row">
-          <input value={origin.label} onChange={(e) => setOrigin({ label: e.target.value })} placeholder="City or address" required />
+          <PlaceInput value={origin} onChange={setOrigin} enabled={config.live_available} placeholder="City or address" required />
           <button type="button" className="btn" onClick={useMyLocation}>
             Use my location
           </button>
@@ -214,7 +215,7 @@ function SetupForm({
       {locMsg && <p className="muted small">{locMsg}</p>}
       <label>
         Destination
-        <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="e.g. Orlando, FL" required />
+        <PlaceInput value={destination} onChange={setDestination} enabled={config.live_available} placeholder="e.g. Orlando, FL" required />
       </label>
       <label>
         Dashboard battery: <b>{battery}%</b>

@@ -14,6 +14,7 @@ module Routing
     DIRECTIONS_URL = "#{BASE}/openrouteservice/v2/directions/driving-car/json".freeze
     MATRIX_URL = "#{BASE}/openrouteservice/v2/matrix/driving-car".freeze
     GEOCODE_URL = "#{BASE}/pelias/v1/search".freeze
+    AUTOCOMPLETE_URL = "#{BASE}/pelias/v1/autocomplete".freeze
     SOURCE = "OpenRouteService (OpenStreetMap data)".freeze
     SNAP_RADIUS_M = 5_000
 
@@ -83,6 +84,22 @@ module Routing
       return nil unless lat && lng
 
       { lat: lat.to_f, lng: lng.to_f, label: f.dig("properties", "label") }
+    end
+
+    # Partial text -> up to `size` suggestions [{ label:, lat:, lng: }] (U.S. only), for type-ahead.
+    # Pelias /autocomplete is built for this: it matches prefixes ("orla" -> Orlando).
+    def autocomplete(text, near: nil, size: 6)
+      params = { text: text.to_s.first(200), size: size, "boundary.country" => "US" }
+      params.merge!("focus.point.lat" => near[:lat], "focus.point.lon" => near[:lng]) if near
+      data = HttpJson.get("#{AUTOCOMPLETE_URL}?#{URI.encode_www_form(params)}", headers: auth, timeout: 8,
+                                                                              label: "OpenRouteService autocomplete")
+      Array(data["features"]).filter_map do |f|
+        lng, lat = f.dig("geometry", "coordinates")
+        label = f.dig("properties", "label")
+        next unless lat && lng && label.present?
+
+        { label: label, lat: lat.to_f, lng: lng.to_f }
+      end.uniq { |p| p[:label] }
     end
 
     private

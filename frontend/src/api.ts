@@ -24,6 +24,19 @@ export interface PositionInput {
   location_label?: string
 }
 
+export interface PlaceSuggestion {
+  label: string
+  lat: number
+  lng: number
+}
+
+export async function searchPlaces(q: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+  const res = await fetch(`/api/places?${new URLSearchParams({ q })}`, { signal })
+  if (!res.ok) return []
+  const data = await res.json().catch(() => ({}))
+  return Array.isArray(data.places) ? data.places : []
+}
+
 export const api = {
   config: () => request<AppConfig>('/api/config'),
   createTrip: (mode: Mode, origin: PlacePoint, destination: PlacePoint) =>

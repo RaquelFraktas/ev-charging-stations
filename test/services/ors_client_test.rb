@@ -55,4 +55,21 @@ class OrsClientTest < ActiveSupport::TestCase
     assert_equal "Route could not be found", HttpJson.error_message('{"error": {"code": 2009, "message": "Route could not be found"}}')
     assert_nil HttpJson.error_message("<html>410</html>")
   end
+
+  test "autocomplete returns labeled suggestions, US only, key in a header" do
+    get = lambda do |url, headers:, **|
+      assert_includes url, "/pelias/v1/autocomplete?"
+      assert_includes url, "text=orla"
+      assert_includes url, "boundary.country=US"
+      refute_includes url, "secret"
+      assert_equal "secret", headers["Authorization"]
+      { "features" => [
+        { "geometry" => { "coordinates" => [ -81.38, 28.54 ] }, "properties" => { "label" => "Orlando, FL, USA" } },
+        { "geometry" => { "coordinates" => [ -81.38, 28.54 ] }, "properties" => { "label" => "Orlando, FL, USA" } },
+        { "geometry" => {}, "properties" => { "label" => "No coordinates" } }
+      ] }
+    end
+    places = with_fake_http(get: get) { Routing::OrsClient.new(api_key: "secret").autocomplete("orla") }
+    assert_equal [ { label: "Orlando, FL, USA", lat: 28.54, lng: -81.38 } ], places
+  end
 end
