@@ -1,0 +1,18 @@
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+/config/master.key
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+/frontend/node_modules
+# Build output (cd frontend && npm run build)
+/public/assets
+/public/index.html

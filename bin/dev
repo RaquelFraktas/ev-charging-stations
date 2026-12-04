@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs Rails (API, :3000) and Vite (frontend with hot reload, :5173) together.
+set -e
+cd "$(dirname "$0")/.."
+trap 'kill 0' EXIT INT TERM
+bin/rails server -p 3000 &
+(cd frontend && npm run dev -- --host) &
+wait
